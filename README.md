@@ -35,6 +35,20 @@ Reference implementation for the EHR team: the **DTR SMART App Launch** on the E
 3. Insert one `PA_SMART_CLIENT` row per payer app (see the Tables Guide).
 4. Send the provider team the URLs of S1, S3, S4 and the issuer; they go into the FHIR API `SmartConfiguration` settings.
 
+## Demo mode: local JSON files instead of Oracle
+
+While the client's Oracle tables are not ready, the API can keep the three tables as local files, so the React demo
+app (`PriorAuthDemoApp`) can call A1 and the payer DTR app can call S1-S4.
+
+- `appsettings.json` -> `"Storage": { "Provider": "LocalFile", "LocalFileFolder": "LocalData" }`
+  (`"Oracle"` = the database, as before; nothing else changes).
+- One file per table, JSON names = column names: `LocalData/PA_SMART_CLIENT.json` (payer apps, edit by hand),
+  `LocalData/PA_SMART_LAUNCH.json` (A1 writes), `LocalData/PA_SMART_AUTH_CODE.json` (S2 writes, S3 removes).
+- `Cors:DemoAppOrigins` = the demo app's origin (default `http://localhost:5400`), so the browser may call A1.
+- Demo app Settings -> Client REST API URL = `https://{this API}/api/prior-auth-data`.
+- Code: `Data/I*Repository.cs` (interfaces), `Data/LocalFile/*` (file version), `Configuration/StorageSettings.cs`.
+  Everything for the demo is marked `DEMO`. Not for production: one process only, the whole file is read per call.
+
 ## Notes
 
 - S1 keeps the checked request in the ASP.NET Core session (memory). With more than one EHR server, use a distributed

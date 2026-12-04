@@ -30,13 +30,13 @@ public class AuthorizeCheckResult
 /// </summary>
 public class AuthorizeService
 {
-    private readonly SmartClientRepository _clients;
-    private readonly SmartLaunchRepository _launches;
-    private readonly SmartAuthCodeRepository _codes;
+    private readonly ISmartClientRepository _clients;
+    private readonly ISmartLaunchRepository _launches;
+    private readonly ISmartAuthCodeRepository _codes;
     private readonly SmartSettings _settings;
 
     /// <summary>Created by dependency injection.</summary>
-    public AuthorizeService(SmartClientRepository clients, SmartLaunchRepository launches, SmartAuthCodeRepository codes,
+    public AuthorizeService(ISmartClientRepository clients, ISmartLaunchRepository launches, ISmartAuthCodeRepository codes,
         IOptions<SmartSettings> settings)
     {
         _clients = clients;

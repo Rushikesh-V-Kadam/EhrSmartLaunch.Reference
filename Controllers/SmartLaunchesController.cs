@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using EhrSmartLaunch.Reference.Models.Api;
 using EhrSmartLaunch.Reference.Services;
@@ -11,6 +12,8 @@ namespace EhrSmartLaunch.Reference.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/prior-auth-data/smart-launches")]
+// DEMO: lets the React demo app call A1 from the browser (origins in Cors:DemoAppOrigins).
+[EnableCors(CorsPolicies.DemoApp)]
 [Produces("application/json")]
 [Tags("1. Launch (called by the EHR)")]
 public class SmartLaunchesController : ControllerBase

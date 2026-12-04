@@ -12,12 +12,12 @@ namespace EhrSmartLaunch.Reference.Services;
 /// </summary>
 public class SmartLaunchService
 {
-    private readonly SmartLaunchRepository _launches;
+    private readonly ISmartLaunchRepository _launches;
     private readonly SmartSettings _settings;
     private readonly ILogger<SmartLaunchService> _logger;
 
     /// <summary>Created by dependency injection.</summary>
-    public SmartLaunchService(SmartLaunchRepository launches, IOptions<SmartSettings> settings, ILogger<SmartLaunchService> logger)
+    public SmartLaunchService(ISmartLaunchRepository launches, IOptions<SmartSettings> settings, ILogger<SmartLaunchService> logger)
     {
         _launches = launches;
         _settings = settings.Value;

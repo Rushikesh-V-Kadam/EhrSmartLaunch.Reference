@@ -26,15 +26,15 @@ public class TokenResult
 /// </summary>
 public class TokenService
 {
-    private readonly SmartClientRepository _clients;
-    private readonly SmartAuthCodeRepository _codes;
-    private readonly SmartLaunchRepository _launches;
+    private readonly ISmartClientRepository _clients;
+    private readonly ISmartAuthCodeRepository _codes;
+    private readonly ISmartLaunchRepository _launches;
     private readonly TokenSigningService _signing;
     private readonly SmartSettings _settings;
     private readonly ILogger<TokenService> _logger;
 
     /// <summary>Created by dependency injection.</summary>
-    public TokenService(SmartClientRepository clients, SmartAuthCodeRepository codes, SmartLaunchRepository launches,
+    public TokenService(ISmartClientRepository clients, ISmartAuthCodeRepository codes, ISmartLaunchRepository launches,
         TokenSigningService signing, IOptions<SmartSettings> settings, ILogger<TokenService> logger)
     {
         _clients = clients;

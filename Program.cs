@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
@@ -9,6 +10,7 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using EhrSmartLaunch.Reference;
 using EhrSmartLaunch.Reference.Configuration;
 using EhrSmartLaunch.Reference.Data;
+using EhrSmartLaunch.Reference.Data.LocalFile;
 using EhrSmartLaunch.Reference.Services;
 
 // Reference implementation of the DTR SMART App Launch on the EHR side:
@@ -23,12 +25,32 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<SmartSettings>(builder.Configuration.GetSection(SmartSettings.SectionName));
 builder.Services.Configure<IdpSettings>(builder.Configuration.GetSection(IdpSettings.SectionName));
+builder.Services.Configure<StorageSettings>(builder.Configuration.GetSection(StorageSettings.SectionName));
 
-// Data access (one Oracle connection per operation; the driver pools them).
-builder.Services.AddSingleton<OracleConnectionFactory>();
-builder.Services.AddScoped<SmartClientRepository>();
-builder.Services.AddScoped<SmartLaunchRepository>();
-builder.Services.AddScoped<SmartAuthCodeRepository>();
+// Data access. Storage:Provider chooses where the three SMART tables are kept:
+//   Oracle    = EHR Oracle database (one connection per operation; the driver pools them).
+//   LocalFile = DEMO ONLY: one JSON file per table (LocalData/PA_SMART_*.json) until the client's database is ready.
+StorageSettings storage = new StorageSettings();
+builder.Configuration.GetSection(StorageSettings.SectionName).Bind(storage);
+if (storage.IsLocalFile)
+{
+    builder.Services.AddSingleton<LocalFileTableStore>();
+    builder.Services.AddScoped<ISmartClientRepository, LocalFileSmartClientRepository>();
+    builder.Services.AddScoped<ISmartLaunchRepository, LocalFileSmartLaunchRepository>();
+    builder.Services.AddScoped<ISmartAuthCodeRepository, LocalFileSmartAuthCodeRepository>();
+}
+else if (storage.IsOracle)
+{
+    builder.Services.AddSingleton<OracleConnectionFactory>();
+    builder.Services.AddScoped<ISmartClientRepository, SmartClientRepository>();
+    builder.Services.AddScoped<ISmartLaunchRepository, SmartLaunchRepository>();
+    builder.Services.AddScoped<ISmartAuthCodeRepository, SmartAuthCodeRepository>();
+}
+else
+{
+    throw new InvalidOperationException("Storage:Provider must be '" + StorageSettings.OracleProvider + "' or '" +
+                                        StorageSettings.LocalFileProvider + "' (found '" + storage.Provider + "').");
+}
 
 // Services.
 builder.Services.AddSingleton<TokenSigningService>();
@@ -57,10 +79,18 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDef
     .Configure(ConfigureCookie);
 
 builder.Services.AddCors(CorsPolicies.Configure);
+// DEMO: lets the React demo app (other origin) call A1 from the browser. Origins in Cors:DemoAppOrigins.
+builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>(CorsPolicies.ConfigureDemoApp);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(ConfigureSwagger);
 
 WebApplication app = builder.Build();
+
+if (storage.IsLocalFile)
+{
+    LocalFileTableStore localStore = app.Services.GetRequiredService<LocalFileTableStore>();
+    app.Logger.LogWarning("Storage:Provider = LocalFile (DEMO ONLY). SMART tables are kept as JSON files in {Folder}.", localStore.Folder);
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();

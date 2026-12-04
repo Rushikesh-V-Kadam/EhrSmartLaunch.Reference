@@ -1,0 +1,12 @@
+[
+  {
+    "CLIENT_ID": "payer1001-dtr-app",
+    "INSURANCE_PLAN_ID": 1001,
+    "CLIENT_NAME": "Mock payer DTR app (demo)",
+    "CLIENT_TYPE": "public",
+    "CLIENT_SECRET_HASH": null,
+    "REDIRECT_URIS_JSON": [ "http://localhost:5300/callback" ],
+    "ALLOWED_SCOPES": null,
+    "ENABLED": 1
+  }
+]

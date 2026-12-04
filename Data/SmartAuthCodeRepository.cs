@@ -8,7 +8,7 @@ namespace EhrSmartLaunch.Reference.Data;
 /// Written by S2 (INSERT); used by S3, which reads AND deletes the row in ONE statement, so a code works only once
 /// even when two token requests arrive at the same time.
 /// </summary>
-public class SmartAuthCodeRepository
+public class SmartAuthCodeRepository : ISmartAuthCodeRepository
 {
     private const string InsertSql =
         "INSERT INTO PA_SMART_AUTH_CODE (CODE_HASH, CLIENT_ID, REDIRECT_URI, SCOPE, CODE_CHALLENGE, LAUNCH_ID, " +

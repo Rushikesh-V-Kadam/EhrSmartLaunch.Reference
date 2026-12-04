@@ -8,7 +8,7 @@ namespace EhrSmartLaunch.Reference.Data;
 /// PA_SMART_CLIENT: the payer DTR apps that may sign in.
 /// The EHR team inserts the rows manually when a payer is onboarded; this application only READS them (S1, S3).
 /// </summary>
-public class SmartClientRepository
+public class SmartClientRepository : ISmartClientRepository
 {
     private const string SelectSql =
         "SELECT CLIENT_ID, INSURANCE_PLAN_ID, CLIENT_NAME, CLIENT_TYPE, CLIENT_SECRET_HASH, " +

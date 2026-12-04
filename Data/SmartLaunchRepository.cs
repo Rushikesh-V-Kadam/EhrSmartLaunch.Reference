@@ -9,7 +9,7 @@ namespace EhrSmartLaunch.Reference.Data;
 /// PA_SMART_LAUNCH: one row per click on the DTR button.
 /// Written by A1 (INSERT), read by S1 and S3 (SELECT of a not-expired row), marked by S1 (FIRST_USED_AT).
 /// </summary>
-public class SmartLaunchRepository
+public class SmartLaunchRepository : ISmartLaunchRepository
 {
     private const string InsertSql =
         "INSERT INTO PA_SMART_LAUNCH (LAUNCH_ID, INSURANCE_PLAN_ID, PATIENT_ID, ENCOUNTER_ID, USER_PRACTITIONER_ID, " +
